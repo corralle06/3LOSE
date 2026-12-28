@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="3-LOSE: reverse Tic-Tac-Toe. Line up three of your own symbols and you lose.">
+  <title>3-LOSE</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2316202c'/%3E%3Cpath d='M5 3.5h5.5L8 7a2.7 2.7 0 1 1-3 4' fill='none' stroke='%23fff' stroke-width='1.8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="Style/themes.css">
+  <link rel="stylesheet" href="Style/main.css">
+  <script type="module" src="src/Main.js"></script>
+</head>
+<body>
+  <noscript>3-LOSE needs JavaScript. Please enable it in your browser.</noscript>
+
+  <!-- Elements with data-text receive their text from src/Data/language.js. -->
+  <header class="top">
+    <h1 class="brand">3-LOSE</h1>
+    <nav class="options" id="options">
+      <button type="button" class="button quiet" id="switch-language"></button>
+      <button type="button" class="button quiet" id="switch-theme"></button>
+      <button type="button" class="button quiet" id="open-statistics" data-text="action.statistics"></button>
+      <button type="button" class="button quiet" id="open-settings" data-text="action.settings"></button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="menu-view" class="menu" hidden>
+      <div class="falling-row" aria-hidden="true"><span></span><span></span><span></span></div>
+      <h2 id="tagline"></h2>
+      <p id="intro"></p>
+      <fieldset class="modes" id="mode-options">
+        <legend data-text="mode.title"></legend>
+        <label><input type="radio" name="menu-mode" value="local"><span data-text="mode.local"></span></label>
+        <label><input type="radio" name="menu-mode" value="single"><span data-text="mode.single"></span></label>
+        <label><input type="radio" name="menu-mode" value="online"><span data-text="mode.online"></span></label>
+      </fieldset>
+      <button type="button" class="button primary large" id="play" data-text="action.play"></button>
+      <div id="online-options" class="online" hidden>
+        <p class="message" role="alert" data-online-message hidden></p>
+        <button type="button" class="button primary large" id="create-room" data-text="room.create"></button>
+        <form id="join-form" class="join" novalidate>
+          <label for="join-code" data-text="room.code"></label>
+          <input id="join-code" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <button type="submit" class="button" data-text="room.join"></button>
+        </form>
+        <p class="small-print" data-text="room.privacy"></p>
+      </div>
+    </section>
+
+    <section id="room-view" class="menu" hidden>
+      <h2 id="room-title" class="room-title" role="status"></h2>
+      <p class="message" role="alert" data-online-message hidden></p>
+      <p id="room-detail"></p>
+      <div id="room-invitation" class="online">
+        <p data-text="room.code"></p>
+        <p id="room-code" class="room-code"></p>
+        <div class="join">
+          <label for="room-link" data-text="room.link"></label>
+          <input id="room-link" type="text" readonly>
+          <button type="button" class="button primary" id="copy-link" data-text="room.copy"></button>
+        </div>
+      </div>
+      <button type="button" class="button" id="cancel-room" data-text="room.cancel"></button>
+    </section>
+
+    <section id="game-view" class="game" hidden>
+      <div class="status" role="status">
+        <p id="connection" class="connection" hidden></p>
+        <p id="status-title" class="status-title"></p>
+        <p id="status-detail" class="status-detail"></p>
+      </div>
+      <div class="player" id="player-0"></div>
+      <div class="board" id="board" role="group"></div>
+      <div class="player" id="player-1"></div>
+      <p id="notice" class="notice" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="button primary" id="start" data-text="action.start"></button>
+        <button type="button" class="button" id="restart"></button>
+        <button type="button" class="button" id="abandon" data-text="action.abandon"></button>
+        <button type="button" class="button" id="to-menu" data-text="action.menu"></button>
+        <button type="button" class="button" id="leave-room" data-text="room.leave"></button>
+      </div>
+    </section>
+  </main>
+
+  <p id="toast" class="toast" role="status"></p>
+
+  <template id="player-template">
+    <span class="tile" data-part="symbol"></span>
+    <span class="player-name" data-part="name"></span>
+    <span class="badge" data-part="badge"></span>
+  </template>
+
+  <dialog id="config-dialog" aria-labelledby="config-title">
+    <form id="config-form" novalidate>
+      <h2 id="config-title" tabindex="-1" autofocus data-text="config.title"></h2>
+      <p id="config-message" class="message" role="alert" hidden></p>
+
+      <fieldset id="gameplay-fields" class="plain">
+        <fieldset>
+          <legend data-text="config.board"></legend>
+          <div class="fields">
+            <label class="field"><span data-text="config.mode"></span>
+              <select name="mode"></select></label>
+            <label class="field"><span data-text="config.startingPlayer"></span>
+              <select name="startingPlayer"><option value="0"></option><option value="1"></option></select></label>
+            <label class="field"><span data-text="config.rows"></span>
+              <input type="number" name="rows" inputmode="numeric" step="1"></label>
+            <label class="field"><span data-text="config.columns"></span>
+              <input type="number" name="columns" inputmode="numeric" step="1"></label>
+            <label class="field"><span data-text="config.loseLength"></span>
+              <input type="number" name="loseLength" inputmode="numeric" step="1"></label>
+          </div>
+        </fieldset>
+        <div id="player-fields" class="fields"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend data-text="config.display"></legend>
+        <div class="fields">
+          <label class="field"><span data-text="config.language"></span>
+            <select name="language"></select></label>
+          <label class="field"><span data-text="config.theme"></span>
+            <select name="theme"></select></label>
+        </div>
+      </fieldset>
+
+      <div class="dialog-actions">
+        <button type="button" class="button quiet" id="config-defaults" data-text="action.defaults"></button>
+        <button type="button" class="button" id="config-cancel" data-text="action.cancel"></button>
+        <button type="submit" class="button primary" id="config-save" data-text="action.save"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="player-fields-template">
+    <fieldset>
+      <legend></legend>
+      <label class="field"><span data-text="config.name"></span>
+        <input type="text" data-property="name" autocomplete="off"></label>
+      <div class="fields">
+        <label class="field"><span data-text="config.symbol"></span>
+          <input type="text" data-property="symbol" autocomplete="off"></label>
+        <label class="field"><span data-text="config.color"></span>
+          <input type="color" data-property="color"></label>
+      </div>
+    </fieldset>
+  </template>
+
+  <dialog id="confirm-dialog" class="small" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="dialog-actions">
+        <button class="button" value="cancel" id="confirm-no"></button>
+        <button type="button" class="button danger" id="confirm-yes"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="statistics-dialog" aria-labelledby="statistics-title">
+    <h2 id="statistics-title" tabindex="-1" autofocus data-text="statistics.title"></h2>
+    <p class="hint" data-text="statistics.note"></p>
+    <div class="cards" id="statistics-cards"></div>
+    <div class="dialog-actions">
+      <button type="button" class="button quiet" id="statistics-reset" data-text="action.resetStatistics"></button>
+      <button type="button" class="button primary" id="statistics-close" data-text="action.close"></button>
+    </div>
+  </dialog>
+</body>
+</html>

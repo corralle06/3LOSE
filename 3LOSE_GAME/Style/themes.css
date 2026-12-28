@@ -1,0 +1,41 @@
+/* All colours of the interface. main.css only refers to these names. */
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #f1f4f6;
+  --surface: #ffffff;
+  --cell: #e2e8ed;
+  --cell-hover: #cfd9e1;
+  --line: #c3cdd6;
+  --text: #16202c;
+  --text-soft: #4e5c6b;
+  --primary: #16202c;
+  --primary-hover: #2d3d50;
+  --on-primary: #ffffff;
+  --focus: #1f6feb;
+  --danger: #b3261e;
+  --on-danger: #ffffff;
+  --message: #fdf0d2;
+  --on-message: #4a3500;
+  --backdrop: rgb(22 32 44 / 55%);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #10171f;
+  --surface: #1b2530;
+  --cell: #2a3745;
+  --cell-hover: #3a4a5c;
+  --line: #3f4f60;
+  --text: #eef2f6;
+  --text-soft: #b1bfcd;
+  --primary: #eef2f6;
+  --primary-hover: #cfd9e3;
+  --on-primary: #10171f;
+  --focus: #7db2ff;
+  --danger: #ff9a8f;
+  --on-danger: #3b0a06;
+  --message: #4a3a12;
+  --on-message: #ffe9b8;
+  --backdrop: rgb(0 0 0 / 65%);
+}
